@@ -1,0 +1,16 @@
+{
+  "name": "teinco-orienta",
+  "version": "1.0.0",
+  "description": "Sistema de Orientación Institucional TEINCO Orienta",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-endpoints.js"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^4.19.2",
+    "openai": "^7.62.0",
+    "sqlite3": "^5.1.7"
+  }
+}

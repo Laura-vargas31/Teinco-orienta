@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TEINCO Orienta — Asistente Institucional</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: #f3f6fa; color: #1e293b; min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Barra superior */
+    .topbar {
+      background-color: #0b192c;
+      color: #ffffff;
+      padding: 12px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 8px;
+      background-color: #1d4ed8; color: #ffffff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 18px;
+    }
+    .brand-title { font-weight: 700; font-size: 16px; line-height: 1.2; }
+    .brand-sub { font-size: 12px; color: #cbd5e1; }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .btn-nav {
+      border: none; border-radius: 6px; padding: 8px 14px;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: opacity 0.2s;
+    }
+    .btn-nav:hover { opacity: 0.9; }
+    .btn-chat { background-color: #1e293b; color: #ffffff; border: 1px solid #334155; }
+    .btn-admin { background-color: #2563eb; color: #ffffff; }
+    .btn-reportes { background-color: #15803d; color: #ffffff; }
+    .btn-salir { background-color: #dc2626; color: #ffffff; }
+
+    /* Contenedor principal */
+    .container {
+      width: 100%; max-width: 1120px;
+      margin: 24px auto; padding: 0 18px; flex: 1;
+    }
+
+    /* Vista Chat */
+    .chat-card {
+      background: #ffffff; border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0; overflow: hidden;
+      max-width: 860px; margin: 0 auto;
+    }
+    .chat-header {
+      padding: 16px 20px; border-bottom: 1px solid #e2e8f0;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .chat-header h2 { font-size: 16px; color: #0f172a; }
+    .chat-header p { font-size: 12px; color: #64748b; margin-top: 2px; }
+    .badge-online {
+      background-color: #dcfce7; color: #166534;
+      font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    }
+
+    .quick-topics {
+      padding: 10px 20px; border-bottom: 1px solid #f1f5f9;
+      display: flex; flex-wrap: wrap; gap: 8px; background: #fafbfd;
+    }
+    .topic-btn {
+      background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .topic-btn:hover { background: #e2e8f0; }
+
+    .chat-messages {
+      padding: 20px; min-height: 360px; max-height: 460px;
+      overflow-y: auto; display: flex; flex-direction: column; gap: 14px;
+    }
+    .msg-row { display: flex; gap: 10px; align-items: flex-start; }
+    .msg-row.user { justify-content: flex-end; }
+    .avatar-ai {
+      width: 30px; height: 30px; border-radius: 50%;
+      background-color: #2563eb; color: #ffffff;
+      font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .bubble-ai {
+      background-color: #f1f5f9; color: #1e293b;
+      padding: 12px 16px; border-radius: 12px; max-width: 78%;
+      font-size: 14px; line-height: 1.5; white-space: pre-line;
+    }
+    .dep-tag {
+      display: inline-block; background: #dbeafe; color: #1e40af;
+      font-size: 11px; font-weight: 700; padding: 2px 8px;
+      border-radius: 4px; margin-bottom: 6px; text-transform: uppercase;
+    }
+    .bubble-user {
+      background-color: #2563eb; color: #ffffff;
+      padding: 10px 16px; border-radius: 12px; max-width: 75%;
+      font-size: 14px; line-height: 1.4;
+    }
+
+    .chat-input-area {
+      padding: 14px 20px; border-top: 1px solid #e2e8f0;
+      display: flex; gap: 10px; background: #ffffff;
+    }
+    .chat-input-area input {
+      flex: 1; padding: 11px 14px; border: 1px solid #cbd5e1;
+      border-radius: 8px; font-size: 14px; outline: none;
+    }
+    .chat-input-area input:focus { border-color: #2563eb; }
+    .btn-enviar {
+      background-color: #2563eb; color: #ffffff; border: none;
+      padding: 0 22px; border-radius: 8px; font-weight: 600;
+      font-size: 14px; cursor: pointer;
+    }
+    .btn-enviar:hover { background-color: #1d4ed8; }
+
+    /* Vista Login Admin */
+    .login-card {
+      background: #ffffff; border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0; max-width: 440px;
+      margin: 40px auto; padding: 28px;
+    }
+    .login-card h2 { font-size: 20px; color: #0f172a; margin-bottom: 6px; }
+    .login-card p { font-size: 13px; color: #64748b; margin-bottom: 20px; }
+    .login-card label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #334155; }
+    .login-card input {
+      width: 100%; padding: 11px 14px; border: 1px solid #cbd5e1;
+      border-radius: 8px; font-size: 14px; margin-bottom: 16px; outline: none;
+    }
+    .login-card input:focus { border-color: #2563eb; }
+    .btn-login-submit {
+      width: 100%; background-color: #0b192c; color: #ffffff;
+      border: none; padding: 12px; border-radius: 8px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .error-msg { color: #dc2626; font-size: 13px; margin-top: 10px; min-height: 18px; }
+
+    /* Vista Panel Reportes */
+    .panel-header-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+    }
+    .panel-header-bar h2 { font-size: 22px; color: #0f172a; }
+    .panel-header-bar p { font-size: 13px; color: #64748b; }
+    .panel-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-light {
+      background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1;
+      padding: 9px 14px; border-radius: 8px; font-size: 13px;
+      font-weight: 600; cursor: pointer;
+    }
+    .btn-pdf {
+      background: #2563eb; color: #ffffff; border: none;
+      padding: 9px 16px; border-radius: 8px; font-size: 13px;
+      font-weight: 600; cursor: pointer;
+    }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px; margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: #ffffff; border: 1px solid #e2e8f0;
+      border-radius: 12px; padding: 18px 20px;
+    }
+    .kpi-label { font-size: 12px; color: #64748b; margin-bottom: 6px; }
+    .kpi-value { font-size: 22px; font-weight: 700; color: #0f172a; }
+    .kpi-value.blue { color: #2563eb; }
+    .kpi-value.green { color: #16a34a; font-size: 18px; }
+
+    .mid-grid {
+      display: grid; grid-template-columns: 1.5fr 1fr;
+      gap: 18px; margin-bottom: 20px;
+    }
+    @media (max-width: 820px) { .mid-grid { grid-template-columns: 1fr; } }
+
+    .box-card {
+      background: #ffffff; border: 1px solid #e2e8f0;
+      border-radius: 12px; padding: 20px;
+    }
+    .box-card h3 { font-size: 15px; color: #0f172a; margin-bottom: 16px; }
+
+    .chart-bars {
+      display: flex; align-items: flex-end; gap: 28px;
+      height: 200px; padding: 14px 10px 0; border-bottom: 1px solid #e2e8f0;
+    }
+    .bar-col {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; height: 100%; justify-content: flex-end;
+    }
+    .bar-count { font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    .bar-rect {
+      width: 64px; max-width: 100%; border-radius: 6px 6px 0 0;
+      transition: height 0.3s ease; min-height: 4px;
+    }
+    .bar-label {
+      font-size: 11px; color: #475569; margin-top: 8px;
+      text-align: center;
+    }
+
+    .freq-list { display: flex; flex-direction: column; gap: 12px; }
+    .freq-item {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; font-size: 13px; padding-bottom: 8px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .freq-badge {
+      background: #eff6ff; color: #2563eb; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px; font-size: 12px; flex-shrink: 0;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left; color: #64748b; font-weight: 600;
+      padding: 10px 12px; border-bottom: 1px solid #e2e8f0;
+    }
+    td { padding: 11px 12px; border-bottom: 1px solid #f1f5f9; color: #1e293b; }
+    .dep-link { color: #2563eb; font-weight: 600; }
+
+    .hidden { display: none !important; }
+
+    @media print {
+      .topbar, .panel-btns { display: none !important; }
+      body { background: #ffffff; }
+      .container { margin: 0; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">T</div>
+      <div>
+        <div class="brand-title">TEINCO Orienta</div>
+        <div class="brand-sub">Orientación Académica y Administrativa</div>
+      </div>
+    </div>
+    <nav class="nav-actions">
+      <button id="nav-chat" class="btn-nav btn-chat" onclick="mostrarVista('chat')">Chat Estudiantil</button>
+      <button id="nav-admin" class="btn-nav btn-admin" onclick="irAccesoAdmin()">Acceso Admin</button>
+      <button id="nav-reportes" class="btn-nav btn-reportes hidden" onclick="mostrarVista('reportes')">Panel Reportes</button>
+      <button id="nav-salir" class="btn-nav btn-salir hidden" onclick="cerrarSesion()">Salir</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- VISTA 1: CHAT ESTUDIANTIL -->
+    <section id="vista-chat" class="chat-card">
+      <div class="chat-header">
+        <div>
+          <h2>Asistente Virtual TEINCO</h2>
+          <p>Consulta sobre Admisiones, Registro y Control, Cartera o Bienestar</p>
+        </div>
+        <span class="badge-online">En línea</span>
+      </div>
+
+      <div class="quick-topics">
+        <button class="topic-btn" onclick="enviarConsultaRapida('¿Cómo solicito un certificado de estudio?')">Certificado de estudio</button>
+        <button class="topic-btn" onclick="enviarConsultaRapida('¿Dónde pido mi recibo de pago o financiación?')">Recibo de pago / Cartera</button>
+        <button class="topic-btn" onclick="enviarConsultaRapida('¿Cuáles son los requisitos de admisión?')">Requisitos de admisión</button>
+        <button class="topic-btn" onclick="enviarConsultaRapida('¿Qué servicios ofrece bienestar institucional?')">Bienestar y apoyo</button>
+      </div>
+
+      <div id="chat-messages" class="chat-messages">
+        <div class="msg-row">
+          <div class="avatar-ai">AI</div>
+          <div class="bubble-ai">¡Hola! Soy <strong>TEINCO Orienta</strong>. Escribe tu consulta académica o administrativa y te indicaré la dependencia encargada, su ubicación, horario y contacto.</div>
+        </div>
+      </div>
+
+      <form class="chat-input-area" onsubmit="enviarPregunta(event)">
+        <input id="input-pregunta" type="text" placeholder="Escribe tu consulta aquí..." autocomplete="off" required />
+        <button type="submit" class="btn-enviar">Enviar</button>
+      </form>
+    </section>
+
+    <!-- VISTA 2: ACCESO ADMINISTRATIVO -->
+    <section id="vista-login" class="login-card hidden">
+      <h2>Acceso Administrativo</h2>
+      <p>Ingresa el código institucional autorizado para acceder al panel y reportes.</p>
+      <form onsubmit="iniciarSesion(event)">
+        <label for="codigo-admin">Código de Administrador</label>
+        <input id="codigo-admin" type="password" placeholder="Ej: TEINCO-ADMIN-2026" required />
+        <button type="submit" class="btn-login-submit">Verificar Código e Ingresar</button>
+        <div id="login-error" class="error-msg"></div>
+      </form>
+    </section>
+
+    <!-- VISTA 3: PANEL DE CONTROL Y REPORTES -->
+    <section id="vista-reportes" class="hidden">
+      <div class="panel-header-bar">
+        <div>
+          <h2>Panel de Control y Reportes</h2>
+          <p>Sesión activa: Administrador TEINCO</p>
+        </div>
+        <div class="panel-btns">
+          <button class="btn-light" onclick="cargarReportes()">Actualizar Datos</button>
+          <button class="btn-pdf" onclick="window.print()">Descargar Reporte PDF (con Gráfica)</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Consultas Registradas</div>
+          <div id="kpi-total" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Dependencia Más Solicitada</div>
+          <div id="kpi-top-dep" class="kpi-value blue">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Estado del Sistema</div>
+          <div class="kpi-value green">Base de datos SQLite activa</div>
+        </div>
+      </div>
+
+      <div class="mid-grid">
+        <div class="box-card">
+          <h3>Consultas por Dependencia</h3>
+          <div id="chart-bars" class="chart-bars"></div>
+        </div>
+        <div class="box-card">
+          <h3>Consultas Más Frecuentes</h3>
+          <div id="freq-list" class="freq-list"></div>
+        </div>
+      </div>
+
+      <div class="box-card">
+        <h3>Historial Detallado de Consultas</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Dependencia</th>
+                <th>Pregunta del Usuario</th>
+                <th>Fecha y Hora</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-consultas"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let adminToken = sessionStorage.getItem('teinco_admin_token') || '';
+
+    function actualizarBarraNavegacion() {
+      const logueado = Boolean(adminToken);
+      document.getElementById('nav-admin').classList.toggle('hidden', logueado);
+      document.getElementById('nav-reportes').classList.toggle('hidden', !logueado);
+      document.getElementById('nav-salir').classList.toggle('hidden', !logueado);
+    }
+
+    function mostrarVista(vista) {
+      document.getElementById('vista-chat').classList.toggle('hidden', vista !== 'chat');
+      document.getElementById('vista-login').classList.toggle('hidden', vista !== 'login');
+      document.getElementById('vista-reportes').classList.toggle('hidden', vista !== 'reportes');
+      if (vista === 'reportes') {
+        cargarReportes();
+      }
+    }
+
+    function irAccesoAdmin() {
+      if (adminToken) {
+        mostrarVista('reportes');
+      } else {
+        document.getElementById('login-error').textContent = '';
+        mostrarVista('login');
+      }
+    }
+
+    function agregarMensajeUsuario(texto) {
+      const cont = document.getElementById('chat-messages');
+      const row = document.createElement('div');
+      row.className = 'msg-row user';
+      row.innerHTML = `<div class="bubble-user">${escapeHtml(texto)}</div>`;
+      cont.appendChild(row);
+      cont.scrollTop = cont.scrollHeight;
+    }
+
+    function agregarMensajeBot(dependencia, respuesta) {
+      const cont = document.getElementById('chat-messages');
+      const row = document.createElement('div');
+      row.className = 'msg-row';
+      row.innerHTML = `
+        <div class="avatar-ai">AI</div>
+        <div class="bubble-ai">
+          <span class="dep-tag">${escapeHtml(dependencia)}</span><br/>
+          ${escapeHtml(respuesta)}
+        </div>
+      `;
+      cont.appendChild(row);
+      cont.scrollTop = cont.scrollHeight;
+    }
+
+    async function enviarConsultaTexto(pregunta) {
+      if (!pregunta.trim()) return;
+      agregarMensajeUsuario(pregunta);
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pregunta })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          agregarMensajeBot('Aviso', data.error || 'No fue posible procesar la consulta.');
+          return;
+        }
+        agregarMensajeBot(data.dependencia, data.respuesta);
+      } catch (err) {
+        agregarMensajeBot('Error', 'No se pudo conectar con el servidor.');
+      }
+    }
+
+    function enviarPregunta(event) {
+      event.preventDefault();
+      const input = document.getElementById('input-pregunta');
+      const texto = input.value;
+      input.value = '';
+      enviarConsultaTexto(texto);
+    }
+
+    function enviarConsultaRapida(texto) {
+      enviarConsultaTexto(texto);
+    }
+
+    async function iniciarSesion(event) {
+      event.preventDefault();
+      const codigo = document.getElementById('codigo-admin').value;
+      const errEl = document.getElementById('login-error');
+      errEl.textContent = '';
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ codigo })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.token) {
+          errEl.textContent = data.error || 'Código incorrecto.';
+          return;
+        }
+        adminToken = data.token;
+        sessionStorage.setItem('teinco_admin_token', adminToken);
+        document.getElementById('codigo-admin').value = '';
+        actualizarBarraNavegacion();
+        mostrarVista('reportes');
+      } catch (err) {
+        errEl.textContent = 'Error al intentar iniciar sesión.';
+      }
+    }
+
+    async function cerrarSesion() {
+      try {
+        await fetch('/api/logout', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${adminToken}` }
+        });
+      } catch (_) {}
+      adminToken = '';
+      sessionStorage.removeItem('teinco_admin_token');
+      actualizarBarraNavegacion();
+      mostrarVista('chat');
+    }
+
+    async function cargarReportes() {
+      try {
+        const res = await fetch('/api/consultas', {
+          headers: { 'Authorization': `Bearer ${adminToken}` }
+        });
+        if (res.status === 401) {
+          adminToken = '';
+          sessionStorage.removeItem('teinco_admin_token');
+          actualizarBarraNavegacion();
+          mostrarVista('login');
+          return;
+        }
+        const filas = await res.json();
+        renderizarPanel(filas);
+      } catch (err) {
+        console.error('Error al cargar reportes:', err);
+      }
+    }
+
+    function renderizarPanel(filas) {
+      document.getElementById('kpi-total').textContent = filas.length;
+
+      const conteoDep = {};
+      const conteoPreg = {};
+
+      filas.forEach((f) => {
+        conteoDep[f.dependencia] = (conteoDep[f.dependencia] || 0) + 1;
+        conteoPreg[f.pregunta_usuario] = (conteoPreg[f.pregunta_usuario] || 0) + 1;
+      });
+
+      const depsOrdenadas = Object.entries(conteoDep).sort((a, b) => b[1] - a[1]);
+      if (depsOrdenadas.length > 0) {
+        document.getElementById('kpi-top-dep').textContent = `${depsOrdenadas[0][0]} (${depsOrdenadas[0][1]})`;
+      } else {
+        document.getElementById('kpi-top-dep').textContent = 'Sin datos';
+      }
+
+      const colores = ['#2563eb', '#16a34a', '#d97706', '#7c3aed', '#64748b'];
+      const maxVal = Math.max(1, ...depsOrdenadas.map((d) => d[1]));
+      const chartEl = document.getElementById('chart-bars');
+      chartEl.innerHTML = depsOrdenadas
+        .map(([dep, cant], idx) => {
+          const alturaPct = Math.round((cant / maxVal) * 85);
+          const color = colores[idx % colores.length];
+          return `
+            <div class="bar-col">
+              <div class="bar-count">${cant}</div>
+              <div class="bar-rect" style="height:${alturaPct}%; background:${color};"></div>
+              <div class="bar-label">${escapeHtml(dep)}</div>
+            </div>
+          `;
+        })
+        .join('') || '<p style="color:#64748b;font-size:13px;">Aún no hay consultas registradas.</p>';
+
+      const topPreguntas = Object.entries(conteoPreg)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5);
+      const freqEl = document.getElementById('freq-list');
+      freqEl.innerHTML = topPreguntas
+        .map(
+          ([preg, cant]) => `
+            <div class="freq-item">
+              <span>${escapeHtml(preg)}</span>
+              <span class="freq-badge">${cant}x</span>
+            </div>
+          `
+        )
+        .join('') || '<p style="color:#64748b;font-size:13px;">Sin preguntas frecuentes aún.</p>';
+
+      const tbody = document.getElementById('tabla-consultas');
+      tbody.innerHTML = filas
+        .map(
+          (f, index) => `
+            <tr>
+              <td>${filas.length - index}</td>
+              <td><span class="dep-link">${escapeHtml(f.dependencia)}</span></td>
+              <td>${escapeHtml(f.pregunta_usuario)}</td>
+              <td>${escapeHtml(f.fecha_consulta)}</td>
+            </tr>
+          `
+        )
+        .join('') || '<tr><td colspan="4" style="color:#64748b;">No hay consultas registradas.</td></tr>';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    actualizarBarraNavegacion();
+  </script>
+</body>
+</html>
